@@ -280,19 +280,19 @@
     {
       "path": ".understand-anything/fingerprints.json",
       "language": "json",
-      "sizeLines": 15962,
+      "sizeLines": 15982,
       "fileCategory": "config"
     },
     {
       "path": ".understand-anything/intermediate/scan-result.json",
       "language": "json",
-      "sizeLines": 4573,
+      "sizeLines": 4585,
       "fileCategory": "config"
     },
     {
       "path": ".understand-anything/knowledge-graph.json",
       "language": "json",
-      "sizeLines": 18541,
+      "sizeLines": 18563,
       "fileCategory": "config"
     },
     {
@@ -346,7 +346,7 @@
     {
       "path": "apps/api/src/repositories/caseRuntimeRepository.ts",
       "language": "typescript",
-      "sizeLines": 248,
+      "sizeLines": 258,
       "fileCategory": "code"
     },
     {
@@ -442,7 +442,7 @@
     {
       "path": "apps/api/src/services/case001FullResolution.test.ts",
       "language": "typescript",
-      "sizeLines": 86,
+      "sizeLines": 92,
       "fileCategory": "code"
     },
     {
@@ -478,13 +478,13 @@
     {
       "path": "apps/api/src/services/case004ProgressionService.test.ts",
       "language": "typescript",
-      "sizeLines": 161,
+      "sizeLines": 179,
       "fileCategory": "code"
     },
     {
       "path": "apps/api/src/services/case004ProgressionService.ts",
       "language": "typescript",
-      "sizeLines": 112,
+      "sizeLines": 125,
       "fileCategory": "code"
     },
     {
@@ -496,7 +496,7 @@
     {
       "path": "apps/api/src/services/caseAttemptService.ts",
       "language": "typescript",
-      "sizeLines": 379,
+      "sizeLines": 431,
       "fileCategory": "code"
     },
     {
@@ -772,13 +772,13 @@
     {
       "path": "apps/web/src/App.test.tsx",
       "language": "typescript",
-      "sizeLines": 92,
+      "sizeLines": 131,
       "fileCategory": "code"
     },
     {
       "path": "apps/web/src/App.tsx",
       "language": "typescript",
-      "sizeLines": 496,
+      "sizeLines": 482,
       "fileCategory": "code"
     },
     {
@@ -880,7 +880,7 @@
     {
       "path": "apps/web/src/components/student/ProtectedCasePresentation.tsx",
       "language": "typescript",
-      "sizeLines": 212,
+      "sizeLines": 213,
       "fileCategory": "code"
     },
     {
@@ -934,7 +934,7 @@
     {
       "path": "apps/web/src/components/student/StudentQueryLab.test.tsx",
       "language": "typescript",
-      "sizeLines": 152,
+      "sizeLines": 165,
       "fileCategory": "code"
     },
     {
@@ -1138,7 +1138,7 @@
     {
       "path": "apps/web/src/styles.css",
       "language": "css",
-      "sizeLines": 4694,
+      "sizeLines": 4685,
       "fileCategory": "markup"
     },
     {
@@ -1186,7 +1186,7 @@
     {
       "path": "apps/web/tests/browser/case-001-full-resolution.spec.ts",
       "language": "typescript",
-      "sizeLines": 132,
+      "sizeLines": 154,
       "fileCategory": "code"
     },
     {
@@ -1217,6 +1217,12 @@
       "path": "apps/web/tests/browser/outlier-user-path.spec.ts",
       "language": "typescript",
       "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "apps/web/tests/browser/reading-size.spec.ts",
+      "language": "typescript",
+      "sizeLines": 121,
       "fileCategory": "code"
     },
     {
@@ -1336,7 +1342,7 @@
     {
       "path": "docs/00-ssot/END-OF-DAY-HANDOFF.md",
       "language": "markdown",
-      "sizeLines": 44,
+      "sizeLines": 63,
       "fileCategory": "docs"
     },
     {
@@ -1360,7 +1366,7 @@
     {
       "path": "docs/00-ssot/SSOT-Case-Progression.md",
       "language": "markdown",
-      "sizeLines": 94,
+      "sizeLines": 96,
       "fileCategory": "docs"
     },
     {
@@ -3316,7 +3322,49 @@
     {
       "path": "docs/01-work-packages/WP-315-clarify-launch-and-package-documentation.md",
       "language": "markdown",
-      "sizeLines": 106,
+      "sizeLines": 172,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/01-work-packages/WP-316-sql-startup-feedback.md",
+      "language": "markdown",
+      "sizeLines": 143,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/01-work-packages/WP-317-confirm-pinned-identity-clue.md",
+      "language": "markdown",
+      "sizeLines": 53,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/01-work-packages/WP-318-adjustable-reading-size.md",
+      "language": "markdown",
+      "sizeLines": 171,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/01-work-packages/WP-319-manual-clue-logging.md",
+      "language": "markdown",
+      "sizeLines": 65,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/01-work-packages/WP-320-case-version-and-fresh-start.md",
+      "language": "markdown",
+      "sizeLines": 60,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/01-work-packages/WP-321-case001-identity-clue.md",
+      "language": "markdown",
+      "sizeLines": 128,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/01-work-packages/WP-328-case004-profile-and-attendance-usability.md",
+      "language": "markdown",
+      "sizeLines": 148,
       "fileCategory": "docs"
     },
     {
@@ -3952,7 +4000,7 @@
     {
       "path": "docs/15-case-plans/FUTURE-GAMEPLAY-IDEAS.md",
       "language": "markdown",
-      "sizeLines": 41,
+      "sizeLines": 52,
       "fileCategory": "docs"
     },
     {
@@ -4192,7 +4240,7 @@
     {
       "path": "scripts/student-package/install-student-database.ps1",
       "language": "powershell",
-      "sizeLines": 398,
+      "sizeLines": 425,
       "fileCategory": "script"
     },
     {
@@ -4336,7 +4384,7 @@
     {
       "path": "scripts/tests/test-student-launcher.ps1",
       "language": "powershell",
-      "sizeLines": 557,
+      "sizeLines": 568,
       "fileCategory": "script"
     },
     {
@@ -4550,28 +4598,28 @@
       "fileCategory": "code"
     }
   ],
-  "totalFiles": 758,
+  "totalFiles": 766,
   "filteredByIgnore": 0,
   "estimatedComplexity": "very-large",
   "stats": {
-    "filesScanned": 758,
+    "filesScanned": 766,
     "byCategory": {
       "config": 20,
-      "docs": 457,
+      "docs": 464,
       "data": 39,
-      "code": 179,
+      "code": 180,
       "markup": 2,
       "script": 61
     },
     "byLanguage": {
       "yaml": 5,
-      "markdown": 457,
+      "markdown": 464,
       "csv": 24,
       "python": 15,
       "unknown": 1,
       "json": 13,
       "config": 1,
-      "typescript": 150,
+      "typescript": 151,
       "sql": 15,
       "html": 1,
       "css": 1,

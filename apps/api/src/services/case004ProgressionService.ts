@@ -11,7 +11,7 @@ export const CASE004_HANDLERS = {
   "suspect-identity": { mode: "log", table: "PersonsOfInterest", key: "PersonID", required: 1 },
   "suspect-confession": { mode: "log", table: "InterviewLog", key: "LogID", required: 1 },
   "murderer-verification": { mode: "verify", table: "", key: "", required: 1 },
-  "mastermind-profile": { mode: "log", table: "InterviewLog", key: "LogID", required: 10 },
+  "mastermind-profile": { mode: "log", table: "InterviewLog", key: "LogID", required: 8 },
   "mastermind-candidates": { mode: "log", table: "DriversLicense", key: "LicenseID", required: 2 },
   "mastermind-identities": { mode: "log", table: "PersonsOfInterest", key: "PersonID", required: 2 },
   "symphony-events": { mode: "log", table: "EventSchedule", key: "EventID", required: 3 },
@@ -25,6 +25,16 @@ export function evidenceField(row: QueryRow, name: string): string {
   return String(Object.entries(row.values).find(([key]) => key.toLowerCase().replace(/[^a-z0-9]/g, "") === name.toLowerCase().replace(/[^a-z0-9]/g, ""))?.[1] ?? "");
 }
 const normalized = (value: string) => value.trim().toLowerCase().replace(/\s+/g, " ");
+export const REQUIRED_PROFILE_CATEGORIES = [
+  "paid-hit",
+  "female",
+  "money",
+  "december",
+  "symphony",
+  "red-hair",
+  "bmw",
+  "height"
+] as const;
 export function profileCategories(text: string): string[] {
   const t = normalized(text);
   const terms: Record<string, string[]> = {
@@ -93,7 +103,7 @@ export function collectCase004(step: Case004Step, rows: QueryRow[], selected: Qu
       items = [f("EventID")]; facts = [fact(`EventID:${f("EventID")}`, "December Symphony event", f("EventID"))]; break;
     case "attendance-comparison": {
       const people = values("EventPersonID:candidate:"), events = values("EventID:");
-      if (people.length < 2 || events.length < 3 || rows.some(row => !people.includes(evidenceField(row, "EventPersonID")) || !events.includes(evidenceField(row, "EventID"))) || !people.every(person => events.every(event => rows.some(row => evidenceField(row, "EventPersonID") === person && evidenceField(row, "EventID") === event)))) return null;
+      if (people.length < 2 || events.length < 3 || rows.some(row => !people.includes(evidenceField(row, "EventPersonID"))) || !people.every(person => events.every(event => rows.some(row => evidenceField(row, "EventPersonID") === person && evidenceField(row, "EventID") === event)))) return null;
       items = ["both-candidates-attended"]; break;
     }
     case "employment-comparison": {
@@ -108,5 +118,8 @@ export function collectCase004(step: Case004Step, rows: QueryRow[], selected: Qu
   if (!items.length || items.some(item => !item)) return null;
   const collected = [...new Set([...(previous?.items ?? []), ...items])];
   const byKey = new Map([...(previous?.facts ?? []), ...facts].map(fact => [fact.key, fact]));
-  return { completed: collected.length >= CASE004_HANDLERS[step].required, items: collected, facts: [...byKey.values()] };
+  const completed = step === "mastermind-profile"
+    ? REQUIRED_PROFILE_CATEGORIES.every(category => collected.includes(category))
+    : collected.length >= CASE004_HANDLERS[step].required;
+  return { completed, items: collected, facts: [...byKey.values()] };
 }
