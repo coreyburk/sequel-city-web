@@ -4,6 +4,11 @@ import { useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 
 import type { SchemaResponse } from "../../api/types";
 import { StudentSchemaTable } from "./StudentSchemaTable";
 
+import type {
+  ProtectedMomentumModifier,
+  ProtectedSamuelVisualState
+} from "./protectedVisualState";
+
 type HeaderProps = {
   activeView: "briefing" | "workbench" | "case-board";
   caseStatus: string;
@@ -11,18 +16,18 @@ type HeaderProps = {
   mentorMessage: string;
   studentObjective: string;
   samuelAvatarSrc: string;
+  samuelVisualState?: ProtectedSamuelVisualState;
+  momentumModifier?: ProtectedMomentumModifier;
   studentScene: { visual: string; imageSrc: string; alt: string };
   children?: ReactNode;
 };
 
 // Presentation extracted from the original StudentMentorHeader (7229921).
 // No legacy milestone, reward or query authority is passed into this surface.
-export function ProtectedCaseHeader({ activeView, caseStatus, mentorTitle, mentorMessage, studentObjective, samuelAvatarSrc, studentScene, children }: HeaderProps): JSX.Element {
+export function ProtectedCaseHeader({ activeView, caseStatus, mentorTitle, mentorMessage, studentObjective, samuelAvatarSrc, samuelVisualState = "neutral", momentumModifier = "building", studentScene, children }: HeaderProps): JSX.Element {
   const isBriefingView = activeView === "briefing";
   const guidanceHeading = isBriefingView ? mentorTitle : activeView === "workbench" ? "Samuel's Guidance" : "Samuel's Evidence Review";
   const headerVariant = isBriefingView ? "briefing-full" : activeView === "workbench" ? "workbench-mentor-hero" : "case-board-scene-hero";
-  const momentumModifier = "building";
-  const samuelVisualState = "neutral";
   const caseBeatLabel = mentorTitle === guidanceHeading ? null : mentorTitle;
   const primaryDirectionLabel = isBriefingView ? "What this case asks you to prove" : "What to prove";
   const secondaryDirectionLabel = isBriefingView ? "Case file" : "What to do next";

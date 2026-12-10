@@ -163,3 +163,99 @@ it.each(["case-001","case-004"])("places the theory submission inside Case Progr
  fireEvent.click(screen.getByRole("button",{name:"Test Theory"}));
  expect(c.verify).toHaveBeenCalledWith("Example Person");
 });
+
+it("updates Samuel visual state and noir scenes across views, query outcomes, logging, completion, and attempt switch", async () => {
+  const c = controller("case-004");
+  c.workspace.selectedView = "briefing";
+  const view = render(<StudentQueryLab controller={c} entered onEnter={vi.fn()} />);
+  expect(document.querySelector(".samuel-avatar--neutral")).not.toBeNull();
+  expect(document.querySelector(".noir-scene-frame--briefing-desk")).not.toBeNull();
+
+  c.workspace = { ...c.workspace, selectedView: "workbench" };
+  view.rerender(<StudentQueryLab controller={c} entered onEnter={vi.fn()} />);
+  expect(document.querySelector(".samuel-avatar--neutral")).not.toBeNull();
+  expect(document.querySelector(".noir-scene-frame--crime-ledger")).not.toBeNull();
+
+  c.run = vi.fn().mockResolvedValue({
+    success: false,
+    safety: { isAllowed: false },
+    message: "Query blocked",
+    feedback: {
+      category: "blocked",
+      execution: "blocked",
+      evidence: "unchanged",
+      severity: "error",
+      title: "Query blocked",
+      explanation: "Only SELECT is allowed.",
+      nextAction: "Write a SELECT query."
+    },
+    snapshot: c.snapshot,
+    progressSaved: false
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Run Query" }));
+  });
+  expect(document.querySelector(".samuel-avatar--skeptical")).not.toBeNull();
+  expect(document.querySelector(".noir-scene-frame--misfire")).not.toBeNull();
+  expect(document.querySelector(".student-case-header--caution")).not.toBeNull();
+
+  c.log = vi.fn().mockResolvedValue(true);
+  c.run = vi.fn().mockResolvedValue({
+    success: true,
+    safety: { isAllowed: true },
+    message: "Query executed successfully.",
+    data: {
+      columns: [{ name: "CrimeID", ordinal: 0, dataType: "number" }],
+      rows: [{ values: { CrimeID: 1080 }, displayValues: { CrimeID: "1080" } }],
+      rowCount: 1
+    },
+    actionId: "act-1",
+    snapshot: c.snapshot,
+    progressSaved: true,
+    feedback: {
+      category: "evidence-ready",
+      execution: "succeeded",
+      evidence: "ready-to-log",
+      severity: "info",
+      title: "Select the clue",
+      explanation: "Matching record found.",
+      nextAction: "Log Clue."
+    }
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Run Query" }));
+  });
+  expect(document.querySelector(".samuel-avatar--confirmed")).not.toBeNull();
+  expect(document.querySelector(".noir-scene-frame--records-vault")).not.toBeNull();
+
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Log row 1 as evidence" }));
+  });
+  expect(document.querySelector(".samuel-avatar--confirmed")).not.toBeNull();
+
+  c.workspace = { ...c.workspace, selectedView: "case-board" };
+  c.snapshot = {
+    ...c.snapshot!,
+    progress: { ...c.snapshot!.progress, completed: 8 },
+    task: { ...c.snapshot!.task!, completionMode: "verify" }
+  };
+  view.rerender(<StudentQueryLab controller={c} entered onEnter={vi.fn()} />);
+  expect(document.querySelector(".samuel-avatar--lead-unlocked")).not.toBeNull();
+  expect(document.querySelector(".noir-scene-frame--murder-board")).not.toBeNull();
+
+  c.snapshot = {
+    ...c.snapshot!,
+    status: "completed",
+    task: null
+  };
+  view.rerender(<StudentQueryLab controller={c} entered onEnter={vi.fn()} />);
+  expect(document.querySelector(".samuel-avatar--breakthrough")).not.toBeNull();
+  expect(document.querySelector(".noir-scene-frame--breakthrough")).not.toBeNull();
+
+  const next = controller("case-001");
+  next.snapshot!.attemptId = "second-attempt";
+  view.rerender(<StudentQueryLab controller={next} entered onEnter={vi.fn()} />);
+  expect(document.querySelector(".samuel-avatar--neutral")).not.toBeNull();
+  expect(document.querySelector(".noir-scene-frame--crime-ledger")).not.toBeNull();
+  expect(document.querySelector(".noir-scene-frame--misfire")).toBeNull();
+});

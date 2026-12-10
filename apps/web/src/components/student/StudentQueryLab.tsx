@@ -4,11 +4,9 @@ import type { RuntimeQueryResponse, SchemaResponse } from "../../api/types";
 import type { CaseAttemptController } from "../../useCaseAttempt";
 import { QueryResultsTable } from "../QueryResultsTable";
 import { ProtectedCaseHeader, ProtectedCaseWorkbench, ProtectedCaseQueryEditor, ProtectedCaseBoard, type QueryAssistHandle } from "./ProtectedCasePresentation";
-import queryScene from "../../assets/scenes/scene-crime-ledger.png";
-import reviewScene from "../../assets/scenes/scene-crime-ledger.png";
+import { deriveProtectedVisualState } from "./protectedVisualState";
 import { getStudentCaseLibraryEntry } from "./studentCaseLibrary";
 import webPackage from "../../../package.json";
-import samuelAvatar from "../../assets/avatars/avatar-samuel-mentor-neutral.png";
 
 export function StudentQueryLab({ controller: c, entered, onEnter }: { controller: CaseAttemptController; entered: boolean; onEnter: () => void }): JSX.Element {
   const [theory, setTheory] = useState("");
@@ -30,7 +28,7 @@ export function StudentQueryLab({ controller: c, entered, onEnter }: { controlle
   const errorView = useRef<string | null>(null);
   const caseArt = getStudentCaseLibraryEntry(c.caseId ?? c.snapshot?.caseId);
   const caseLabel = `Case ${(c.dossier?.caseId ?? c.snapshot?.caseId ?? c.caseId ?? "").replace(/^case-/, "")}`;
-  useEffect(() => { runSequence.current++; setResult(null); setFeedback(null); }, [c.snapshot?.attemptId]);
+  useEffect(() => { runSequence.current++; setResult(null); setFeedback(null); setFeedbackTone("advisory"); setFeedbackView(null); errorView.current = null; }, [c.snapshot?.attemptId]);
   useEffect(() => { if (!entered) return; let active = true; setSchemaError(null); void getSchemaTables().then(response => { if (active) setSchema(response); }).catch(() => { if (active) { setSchema(null); setSchemaError("Table references are unavailable. You can still run your query."); } }); return () => { active = false; }; }, [entered]);
   async function open(fresh: boolean, id?: string) { const caseId = c.caseId; await c.open(fresh, id).then(() => { if (mounted.current && activeCase.current === caseId) onEnter(); }).catch(() => undefined); }
   if (!entered || !c.snapshot) return <section className="panel panel--full student-case-landing current-case" aria-label="Saved case attempts">
@@ -102,12 +100,23 @@ export function StudentQueryLab({ controller: c, entered, onEnter }: { controlle
     const blob = new Blob([JSON.stringify({ draftSql: w.draftSql, notes: w.notes }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `${s.caseId}-workspace.json`; link.click(); URL.revokeObjectURL(url);
   }
+  const hasVisibleError = Boolean(c.error && (errorView.current === null || errorView.current === w.selectedView));
+  const visualState = deriveProtectedVisualState({
+    activeView: w.selectedView,
+    status: s.status,
+    completedCount: s.progress.completed,
+    completionMode: task?.completionMode,
+    hasVisibleError,
+    workbenchResult: result,
+    workbenchFeedbackTone: feedback && feedbackView === "workbench" ? feedbackTone : null,
+    briefingSceneFallback: caseArt ? { imageSrc: caseArt.landingSceneSrc, alt: caseArt.landingSceneAlt } : null
+  });
   return <section className="protected-case" aria-label="Durable case workspace">
     <div className="current-case-file-heading"><strong>{caseLabel}: {c.dossier?.title}</strong><small>Preview {webPackage.version}</small></div>
     {c.dossier && c.dossier.contentVersion > s.contentVersion ? <p role="status">This saved attempt uses case version {s.contentVersion}. Start Fresh to use version {c.dossier.contentVersion} and its updated guidance and query tokens. This attempt will remain available.</p> : null}
     <p role="status">{s.status === "completed" ? (s.completionScope === "full-resolution" ? "Investigation complete" : "Released evidence review complete") : s.status === "archived" ? "Archived attempt — resume before editing" : "Saved attempt"} · {s.progress.completed} of {s.progress.total} tasks proved · {c.dirty ? "Unsaved changes" : `Saved ${new Date(s.progress.savedAtUtc).toLocaleString()}`}</p>
     {s.status === "archived" ? <button disabled={c.busy} onClick={() => void open(false, s.attemptId)}>Resume this attempt</button> : null}
-    <ProtectedCaseHeader activeView={w.selectedView} caseStatus={`${caseLabel} · ${c.dossier?.title ?? ""} · ${s.progress.completed}/${s.progress.total} tasks proved`} mentorTitle={w.selectedView === "briefing" ? `${caseLabel} Briefing` : task?.title ?? "Review the evidence you proved."} studentObjective={w.selectedView === "briefing" ? c.dossier?.wholeCaseObjective ?? "" : task?.objective ?? (s.completionScope === "full-resolution" ? "Your proved investigation is complete." : "The released evidence trail is complete. Culprit verification is not part of this release.")} mentorMessage={w.selectedView === "briefing" ? c.dossier?.dossier ?? "" : task?.direction ?? (s.completionScope === "full-resolution" ? "Review your notes and the confirmed case resolution." : "You have completed this release's report and interview trail. Keep your evidence for review; identifying and verifying the culprit belongs to a later release.")} samuelAvatarSrc={samuelAvatar} studentScene={{ visual: "crime-ledger", imageSrc: w.selectedView === "case-board" ? reviewScene : queryScene, alt: w.selectedView === "workbench" ? "Crime ledger dossier under a desk lamp" : w.selectedView === "case-board" ? "Case notes laid out for evidence review" : caseArt?.landingSceneAlt ?? "Detective case records" }}>
+    <ProtectedCaseHeader activeView={w.selectedView} caseStatus={`${caseLabel} · ${c.dossier?.title ?? ""} · ${s.progress.completed}/${s.progress.total} tasks proved`} mentorTitle={w.selectedView === "briefing" ? `${caseLabel} Briefing` : task?.title ?? "Review the evidence you proved."} studentObjective={w.selectedView === "briefing" ? c.dossier?.wholeCaseObjective ?? "" : task?.objective ?? (s.completionScope === "full-resolution" ? "Your proved investigation is complete." : "The released evidence trail is complete. Culprit verification is not part of this release.")} mentorMessage={w.selectedView === "briefing" ? c.dossier?.dossier ?? "" : task?.direction ?? (s.completionScope === "full-resolution" ? "Review your notes and the confirmed case resolution." : "You have completed this release's report and interview trail. Keep your evidence for review; identifying and verifying the culprit belongs to a later release.")} samuelAvatarSrc={visualState.samuelAvatarSrc} samuelVisualState={visualState.samuelVisualState} momentumModifier={visualState.momentumModifier} studentScene={visualState.studentScene}>
     </ProtectedCaseHeader>
     <nav className="student-view-tabs" aria-label="Student Case Actions">{([ ["briefing", "Samuel's Briefing"], ["workbench", "Query Lab"], ["case-board", "Evidence Board"] ] as const).map(([view, label]) => <button key={view} aria-pressed={w.selectedView === view} aria-current={w.selectedView === view ? "page" : undefined} onClick={() => c.updateWorkspace({ ...w, selectedView: view })}>{label}</button>)}</nav>
     {w.selectedView === "briefing" ? <div className="protected-case-briefing-action"><button className="samuel-briefing__button" onClick={() => c.updateWorkspace({ ...w, selectedView: "workbench" })}>Open Query Lab</button></div> : null}
